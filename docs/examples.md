@@ -15,7 +15,7 @@ cd my-java-project
 ```
 
 This creates:
-- `pom.xml` - Maven project configuration
+- `build.gradle.kts` - Gradle Kotlin DSL project configuration
 - `pkg-meta.json` - Project metadata
 - `lockfile.json` - Dependency lock file
 - `src/main/java/` - Java source directory
@@ -31,8 +31,8 @@ ls -la
 # Check project metadata
 cat pkg-meta.json
 
-# View POM file
-cat pom.xml
+# View build.gradle.kts file
+cat build.gradle.kts
 ```
 
 ## Package Management
@@ -93,7 +93,7 @@ cat lockfile.json
 # Update all dependencies
 ./jpm.py update
 
-# This will refresh the POM file and lockfile
+# This will refresh the build.gradle.kts file and lockfile
 ```
 
 ### 5. Uninstall Packages
@@ -115,8 +115,8 @@ cat lockfile.json
 # Compile with classpath including local dependencies
 javac -cp "local-repo/jackson-databind/jackson-databind.jar:local-repo/commons-lang3/commons-lang3.jar" src/main/java/com/example/*.java
 
-# Or use Maven
-mvn compile
+# Or use Gradle
+./gradlew compileJava
 ```
 
 ### 2. Run Application
@@ -125,8 +125,8 @@ mvn compile
 # Run with classpath
 java -cp "src/main/java:local-repo/jackson-databind/jackson-databind.jar:local-repo/commons-lang3/commons-lang3.jar" com.example.Main
 
-# Or use Maven
-mvn exec:java -Dexec.mainClass="com.example.Main"
+# Or use Gradle
+./gradlew run
 ```
 
 ## Environment Variables Setup
@@ -174,8 +174,8 @@ jpm --version
 # Check what was installed
 ./jpm.py list
 
-# View the updated POM
-cat pom.xml
+# View the updated build.gradle.kts
+cat build.gradle.kts
 ```
 
 ### 2. Handling Dependency Conflicts
@@ -237,7 +237,7 @@ java -cp "src/main/java:local-repo/*/*.jar" com.example.CliTool --help
 #### 1. Network Connectivity
 ```bash
 # Check Maven Central connectivity
-curl -I https://repo1.maven.org/maven2/com/fasterxml/jackson/core/jackson-databind/2.15.2/jackson-databind-2.15.2.pom
+curl -I https://repo1.maven.org/maven2/com/fasterxml/jackson/core/jackson-databind/2.15.2/jackson-databind-2.15.2.jar
 
 # If connection fails, check firewall/proxy settings
 ```
@@ -274,7 +274,7 @@ java -jar local-repo/jackson-databind/jackson-databind.jar --help 2>/dev/null ||
 
 ### 2. Project Organization
 - Keep source code in `src/main/java/`
-- Use standard Maven directory structure
+- Use standard Gradle directory structure
 - Separate concerns (main, test, resources)
 
 ### 3. Dependency Management
@@ -289,17 +289,17 @@ java -jar local-repo/jackson-databind/jackson-databind.jar --help 2>/dev/null ||
 
 ## Integration Examples
 
-### 1. Maven Integration
-```xml
-<!-- In pom.xml -->
-<plugin>
-    <groupId>org.codehaus.mojo</groupId>
-    <artifactId>exec-maven-plugin</artifactId>
-    <configuration>
-        <mainClass>com.example.Main</mainClass>
-        <classpathScope>compile</classpathScope>
-    </configuration>
-</plugin>
+### 1. Gradle Integration
+```kotlin
+// In build.gradle.kts
+plugins {
+    java
+    application
+}
+
+application {
+    mainClass.set("com.example.Main")
+}
 ```
 
 ### 2. IDE Integration
@@ -316,6 +316,13 @@ find local-repo -name "*.jar" | tr n : > .classpath
 ./jpm.py init
 # Manually install dependencies from pom.xml
 ./jpm.py install com.fasterxml.jackson.core:jackson-databind:2.15.2
+```
+
+### To Gradle (Kotlin DSL)
+```bash
+# Convert existing JPM project to Gradle Kotlin DSL
+./jpm.py init
+# Dependencies are automatically managed in build.gradle.kts
 ```
 
 ### From Gradle

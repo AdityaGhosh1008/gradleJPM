@@ -1,7 +1,7 @@
 package com.supernova.orchestrator.commands;
 
 import com.supernova.orchestrator.DependencyGraph;
-import com.supernova.orchestrator.PomXmlManager;
+import com.supernova.orchestrator.BuildGradleManager;
 import java.io.IOException;
 
 public class UninstallCommand {
@@ -18,8 +18,8 @@ public class UninstallCommand {
             // Update lockfile
             graph.saveLockfile("lockfile.json");
 
-            // Update pom.xml
-            updatePomXml(packageName);
+            // Update build.gradle.kts
+            updateBuildGradle(packageName);
 
             System.out.println("Package uninstalled: " + packageName);
         } catch (IOException e) {
@@ -27,14 +27,14 @@ public class UninstallCommand {
         }
     }
 
-    private static void updatePomXml(String packageName) {
+    private static void updateBuildGradle(String packageName) {
         try {
-            PomXmlManager pomManager = new PomXmlManager();
-            pomManager.removeDependency(packageName);
-            pomManager.save();
-            System.out.println("Updated pom.xml for " + packageName);
+            BuildGradleManager gradleManager = new BuildGradleManager();
+            gradleManager.removeDependency(packageName);
+            gradleManager.save();
+            System.out.println("Updated build.gradle.kts for " + packageName);
         } catch (Exception e) {
-            System.err.println("Error updating pom.xml: " + e.getMessage());
+            System.err.println("Error updating build.gradle.kts: " + e.getMessage());
         }
     }
 }

@@ -58,63 +58,81 @@ def init_command():
     with open("pkg-meta.json", "w") as f:
         json.dump(meta, f, indent=4)
 
-    pom_content = """<?xml version="1.0" encoding="UTF-8"?>
-<project xmlns="http://maven.apache.org/POM/4.0.0"
-         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
-         http://maven.apache.org/xsd/maven-4.0.0.xsd">
-    <modelVersion>4.0.0</modelVersion>
-    <groupId>com.example</groupId>
-    <artifactId>my-project</artifactId>
-    <version>1.0.0</version>
-    <properties>
-        <maven.compiler.source>11</maven.compiler.source>
-        <maven.compiler.target>11</maven.compiler.target>
-    </properties>
-    <dependencies>
-    </dependencies>
-</project>"""
-    with open("pom.xml", "w") as f:
-        f.write(pom_content)
+    build_gradle_kts_content = """plugins {
+    java
+    application
+}
+
+group = "com.example"
+version = "1.0.0"
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_11
+    targetCompatibility = JavaVersion.VERSION_11
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+}
+
+application {
+    mainClass.set("com.example.Main")
+}
+"""
+    with open("build.gradle.kts", "w") as f:
+        f.write(build_gradle_kts_content)
 
     lockfile = {"dependencies": {}}
     with open("lockfile.json", "w") as f:
         json.dump(lockfile, f, indent=4)
 
-    gitignore = "target/\n*.class\nlockfile.json\nlocal-repo/"
+    gitignore = "build/\n*.class\nlockfile.json\nlocal-repo/"
     with open(".gitignore", "w") as f:
         f.write(gitignore)
 
     print("Project initialized successfully.")
 
-def update_pom():
-    if not os.path.exists("pom.xml"):
+def update_build_gradle():
+    if not os.path.exists("build.gradle.kts"):
         return
 
-    tree = ET.parse("pom.xml")
-    root = tree.getroot()
-
-    # Find or create dependencies
-    dependencies = None
-    for child in root:
-        if child.tag == "dependencies":
-            dependencies = child
-            break
-    if dependencies is None:
-        dependencies = ET.SubElement(root, "dependencies")
-
-    # Clear existing dependencies
-    dependencies.clear()
-
-    # Add dependencies from graph
+    # Generate dependencies
+    deps_lines = []
     for name, data in graph.installed_packages.items():
-        dependency = ET.SubElement(dependencies, "dependency")
-        ET.SubElement(dependency, "groupId").text = data['group_id']
-        ET.SubElement(dependency, "artifactId").text = name
-        ET.SubElement(dependency, "version").text = data['version']
+        deps_lines.append(f'    implementation("{data["group_id"]}:{name}:{data["version"]}")')
+    deps_str = '\n'.join(deps_lines)
 
-    # Write back
-    tree.write("pom.xml", encoding="utf-8", xml_declaration=True)
+    build_gradle_kts_content = f"""plugins {{
+    java
+    application
+}}
+
+group = "com.example"
+version = "1.0.0"
+
+java {{
+    sourceCompatibility = JavaVersion.VERSION_11
+    targetCompatibility = JavaVersion.VERSION_11
+}}
+
+repositories {{
+    mavenCentral()
+}}
+
+dependencies {{
+{deps_str}
+}}
+
+application {{
+    mainClass.set("com.example.Main")
+}}
+"""
+
+    with open("build.gradle.kts", "w") as f:
+        f.write(build_gradle_kts_content)
 
 def install_command(package_name):
     try:
@@ -142,6 +160,9 @@ def install_command(package_name):
                 print(f"Package not found: {package_name}")
                 return
 
+        # Add the package to the graph
+        graph.add_package(artifact_id, version, group_id)
+
         # Resolve transitive dependencies
         resolve_transitive_dependencies(meta, graph)
 
@@ -151,7 +172,7 @@ def install_command(package_name):
         if package_name.count(":") == 2:
             download_jar(group_id, artifact_id, version)
 
-        update_pom()
+        update_build_gradle()
 
         print(f"Package installed: {group_id}:{artifact_id}:{version}")
     except ValueError as e:
@@ -160,6 +181,7 @@ def install_command(package_name):
 def uninstall_command(package_name):
     graph.remove_package(package_name)
     graph.save_lockfile()
+    update_build_gradle()
     print(f"Package uninstalled: {package_name}")
 
 def update_command():

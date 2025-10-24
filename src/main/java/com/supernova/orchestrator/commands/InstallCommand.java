@@ -2,7 +2,7 @@ package com.supernova.orchestrator.commands;
 
 import com.supernova.orchestrator.DependencyGraph;
 import com.supernova.orchestrator.PackageMetadata;
-import com.supernova.orchestrator.PomXmlManager;
+import com.supernova.orchestrator.BuildGradleManager;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.File;
 import java.io.IOException;
@@ -64,8 +64,8 @@ public class InstallCommand {
             // Update lockfile
             graph.saveLockfile("lockfile.json");
 
-            // Update pom.xml
-            updatePomXml(groupId, artifactId, version);
+            // Update build.gradle.kts
+            updateBuildGradle(groupId, artifactId, version);
 
             System.out.println("Package installed: " + groupId + ":" + artifactId + ":" + version);
         } catch (DependencyGraph.DependencyConflictException e) {
@@ -135,14 +135,14 @@ public class InstallCommand {
         return meta;
     }
 
-    private static void updatePomXml(String groupId, String artifactId, String version) {
+    private static void updateBuildGradle(String groupId, String artifactId, String version) {
         try {
-            PomXmlManager pomManager = new PomXmlManager();
-            pomManager.addDependency(groupId, artifactId, version);
-            pomManager.save();
-            System.out.println("Updated pom.xml for " + groupId + ":" + artifactId);
+            BuildGradleManager gradleManager = new BuildGradleManager();
+            gradleManager.addDependency(groupId, artifactId, version);
+            gradleManager.save();
+            System.out.println("Updated build.gradle.kts for " + groupId + ":" + artifactId);
         } catch (Exception e) {
-            System.err.println("Error updating pom.xml: " + e.getMessage());
+            System.err.println("Error updating build.gradle.kts: " + e.getMessage());
         }
     }
 }

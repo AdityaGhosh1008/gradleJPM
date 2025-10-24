@@ -1,6 +1,6 @@
 # API Reference
 
-This document provides a comprehensive reference for the Java Package Manager (JPM) command-line interface and programmatic APIs.
+This document provides a comprehensive reference for the Java Package Manager (JPM) command-line interface and programmatic APIs using Gradle with Kotlin DSL.
 
 ## Command Line Interface
 
@@ -15,7 +15,7 @@ Initialize a new Java project with JPM configuration.
 
 **Description:**
 Creates the basic project structure including:
-- `pom.xml` - Maven project configuration
+- `build.gradle.kts` - Gradle Kotlin DSL project configuration
 - `pkg-meta.json` - Project metadata
 - `lockfile.json` - Dependency lock file
 - `src/main/java/` - Java source directory
@@ -45,7 +45,7 @@ Install packages from Maven Central or local repository.
 **Description:**
 - Downloads packages from Maven Central
 - Resolves transitive dependencies
-- Updates pom.xml and lockfile.json
+- Updates build.gradle.kts and lockfile.json
 - Caches JARs in local-repo
 
 **Options:**
@@ -75,7 +75,7 @@ Remove installed packages.
 
 **Description:**
 - Removes package from dependency graph
-- Updates pom.xml and lockfile.json
+- Updates build.gradle.kts and lockfile.json
 - Does not delete JAR files from local-repo
 
 **Options:**
@@ -97,7 +97,7 @@ Update all dependencies and refresh configuration files.
 ```
 
 **Description:**
-- Refreshes pom.xml with current dependencies
+- Refreshes build.gradle.kts with current dependencies
 - Updates lockfile.json
 - Validates dependency consistency
 
@@ -300,20 +300,20 @@ Individual command implementations:
 - `SearchCommand.execute(query)`: Search packages
 - `RunCommand.execute(script)`: Execute custom scripts
 
-#### PomXmlManager Class
+#### BuildGradleManager Class
 
-Manages Maven POM file manipulation.
+Manages Gradle Kotlin DSL build file manipulation.
 
 **Methods:**
-- `addDependency(groupId, artifactId, version)`: Add dependency to POM
-- `removeDependency(artifactId)`: Remove dependency from POM
-- `save()`: Write changes to pom.xml
+- `addDependency(groupId, artifactId, version)`: Add dependency to build.gradle.kts
+- `removeDependency(artifactId)`: Remove dependency from build.gradle.kts
+- `save()`: Write changes to build.gradle.kts
 
 **Example:**
 ```java
-PomXmlManager pomManager = new PomXmlManager();
-pomManager.addDependency("com.fasterxml.jackson.core", "jackson-databind", "2.15.2");
-pomManager.save();
+BuildGradleManager gradleManager = new BuildGradleManager();
+gradleManager.addDependency("com.fasterxml.jackson.core", "jackson-databind", "2.15.2");
+gradleManager.save();
 ```
 
 ## Configuration Files
@@ -354,29 +354,36 @@ Project metadata and configuration.
 }
 ```
 
-### pom.xml
+### build.gradle.kts
 
-Maven project configuration (auto-generated).
+Gradle Kotlin DSL project configuration (auto-generated).
 
 **Structure:**
-```xml
-<project>
-  <modelVersion>4.0.0</modelVersion>
-  <groupId>com.example</groupId>
-  <artifactId>my-project</artifactId>
-  <version>1.0.0</version>
-  <properties>
-    <maven.compiler.source>11</maven.compiler.source>
-    <maven.compiler.target>11</maven.compiler.target>
-  </properties>
-  <dependencies>
-    <dependency>
-      <groupId>com.fasterxml.jackson.core</groupId>
-      <artifactId>jackson-databind</artifactId>
-      <version>2.15.2</version>
-    </dependency>
-  </dependencies>
-</project>
+```kotlin
+plugins {
+    java
+    application
+}
+
+group = "com.example"
+version = "1.0.0"
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_11
+    targetCompatibility = JavaVersion.VERSION_11
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation("com.fasterxml.jackson.core:jackson-databind:2.15.2")
+}
+
+application {
+    mainClass.set("com.example.Main")
+}
 ```
 
 ### lockfile.json
@@ -428,7 +435,7 @@ Dependency version lock file.
 
 ### Java Configuration
 - `JAVA_HOME`: Java installation directory
-- `MAVEN_HOME`: Maven installation directory (optional)
+- `GRADLE_HOME`: Gradle installation directory (optional)
 
 ## Network API
 
@@ -479,7 +486,7 @@ curl "https://repo1.maven.org/maven2/com/fasterxml/jackson/core/jackson-databind
 python3 -m pytest tests/
 
 # Run Java unit tests
-mvn test
+./gradlew test
 ```
 
 ### Integration Testing
@@ -489,10 +496,10 @@ mvn test
 ./jpm.py list
 
 # Test compilation
-javac -cp "local-repo/*/*.jar" src/main/java/**/*.java
+./gradlew compileJava
 
 # Test execution
-java -cp "src/main/java:local-repo/*/*.jar" com.example.Main
+./gradlew run
 ```
 
 ## Performance Metrics
@@ -574,10 +581,16 @@ class JpmPlugin:
 python3 scripts/migrate_from_maven.py pom.xml
 ```
 
-### From Gradle
+### From Gradle (Groovy)
 ```bash
 # Parse build.gradle and convert to JPM
 python3 scripts/migrate_from_gradle.py build.gradle
+```
+
+### To Gradle (Kotlin DSL)
+```bash
+# Convert existing JPM project to Gradle Kotlin DSL
+python3 scripts/migrate_to_gradle_kts.py
 ```
 
 ## Debugging API

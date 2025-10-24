@@ -1,13 +1,13 @@
 # Java Package Manager (JPM)
 
-A comprehensive Java package manager that integrates with Maven Central, handles transitive dependencies, and provides dependency clash detection.
+A comprehensive Java package manager that integrates with Maven Central, handles transitive dependencies, and provides dependency clash detection using Gradle with Kotlin DSL.
 
 ## 🚀 Features
 
 - **Maven Central Integration**: Search and install packages directly from Maven Central
 - **Transitive Dependency Resolution**: Automatically resolves and downloads transitive dependencies
 - **Dependency Clash Detection**: Prevents version conflicts during installation
-- **POM Management**: Automatically updates `pom.xml` with installed dependencies
+- **Gradle Build Management**: Automatically updates `build.gradle.kts` with installed dependencies
 - **Lockfile Management**: Maintains dependency versions in `lockfile.json`
 - **Local Package Support**: Manage local packages alongside Maven Central packages
 
@@ -79,9 +79,9 @@ javaBuildSystem/
 │   ├── implementation.md   # Technical implementation details
 │   ├── examples.md         # Usage examples and scenarios
 │   └── api.md              # Complete API reference
-├── new-project/            # Sample project with dependencies
+├── sample-project/         # Sample project with dependencies
 ├── jpm.py                  # Main Python script
-├── build.gradle            # Gradle build configuration
+├── build.gradle.kts        # Gradle Kotlin DSL build configuration
 └── README.md               # This file
 ```
 
@@ -136,20 +136,26 @@ For detailed information about the project architecture, implementation details,
 
 ## 🏗️ Build System
 
-This project uses Maven for Java builds:
+This project uses Gradle with Kotlin DSL for Java builds:
 
 ```bash
 # Compile Java code
-mvn compile
+./gradlew build
 
 # Run tests
-mvn test
+./gradlew test
 
 # Create JAR
-mvn package
+./gradlew jar
 
 # Run application
-mvn exec:java -Dexec.mainClass="com.supernova.orchestrator.Main"
+./gradlew run
+
+# Or use gradle directly if installed
+gradle build
+gradle test
+gradle jar
+gradle run
 ```
 
 ## 🤝 Contributing
@@ -173,6 +179,12 @@ If you encounter any issues or have questions:
 3. Create a new issue with detailed information
 
 ## 🔄 Changelog
+
+### v1.1.0
+- Migrated from Maven to Gradle with Kotlin DSL
+- Updated build system to use `build.gradle.kts`
+- Enhanced dependency management with Gradle integration
+- Improved build file generation and management
 
 ### v1.0.0
 - Initial release
